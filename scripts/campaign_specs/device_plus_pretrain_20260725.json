@@ -1,0 +1,76 @@
+{
+  "protocol_version": "device-plus-v1",
+  "status": "prepared_not_launched",
+  "purpose": "Train an addition-safe HLA encoder for Device+; N devices are absent from SSL train/val and labelled downstream training.",
+  "preset": "v2_pretrain_device_plus",
+  "primary_reference_preset": "v2_pretrain_10ds",
+  "split": "613_unified_v2",
+  "pretrain_keys": [
+    "widar3_0_amp_f16_sub3_ts200_v1",
+    "xrf55_0_amp_f16_sub3_idx2_v1",
+    "wicv_0_amp_f16_sub3_ts200_v1",
+    "exposing_0_amp_f16_sub3band4_v1",
+    "wigitation_0_amp_f16_sub3_v1",
+    "wimans_0_amp_f16_sub3_v1",
+    "wifitad_0_amp_f16_sub3_v1",
+    "ntufi_har_0_amp_f16_sub3_v1",
+    "mmfi_0_amp_f16_sub3_v1",
+    "war_0_amp_f16_sub3_v1"
+  ],
+  "pretrain_source_devices_by_dataset": {
+    "widar3_0_amp_f16_sub3_ts200_v1": [0, 3, 4, 5],
+    "xrf55_0_amp_f16_sub3_idx2_v1": [1, 2],
+    "wicv_0_amp_f16_sub3_ts200_v1": [1, 2],
+    "exposing_0_amp_f16_sub3band4_v1": [0, 2],
+    "wigitation_0_amp_f16_sub3_v1": [0, 2, 3]
+  },
+  "device_partitions": {
+    "widar3_0": {"S": ["r1", "r4", "r5", "r6"], "N": ["r2", "r3"]},
+    "xrf55_0": {"S": ["lf", "rb"], "N": ["lb"]},
+    "wicv_0": {"S": ["r2", "r3"], "N": ["r1"]},
+    "exposing_0": {"S": ["a", "c"], "N": ["b"]},
+    "wigitation_0": {"S": ["0", "3", "4"], "N": ["1"]},
+    "octonet_0": {"S": ["node_1", "node_3", "node_4"], "N": ["node_2"]},
+    "xrfv2_0": {"S": ["receiver_1", "receiver_2"], "N": ["receiver_3"]}
+  },
+  "held_out_from_ssl": [
+    "octonet_0_amp_f16_sub3_v1",
+    "xrfv2_0_amp_f16_sub3_rec_v1",
+    "csida_0_amp_f16_sub3_v1",
+    "signfi_0_amp_f16_sub3_v1",
+    "signfi_1_amp_f16_sub3_v1",
+    "signfi_2_amp_f16_sub3_v1",
+    "wiar_0_amp_f16_sub3_v1"
+  ],
+  "architecture": {
+    "encoder": "HLA",
+    "layers": 4,
+    "stage": "pretrain",
+    "objective": "temporal masked reconstruction",
+    "initial_norm": "LN"
+  },
+  "optimization": {
+    "epochs": 60,
+    "learning_rate": 0.0001,
+    "batch_size_per_rank": 8,
+    "gradient_accumulation_steps": 1,
+    "metric_for_best_model": "eval_loss",
+    "greater_is_better": false
+  },
+  "health_gate": {
+    "optimizer_steps": 20,
+    "requirements": [
+      "all ten SSL datasets are instantiated",
+      "effective D/A/S and selected S names match this specification",
+      "loss is finite on every logged step",
+      "parameters receive finite gradients",
+      "both DDP ranks advance without a loader or collective error"
+    ]
+  },
+  "formal_run": {
+    "from_scratch": true,
+    "resume_from_primary_encoder": false,
+    "multi_gpu": "torchrun",
+    "success_condition": "trainer_state global_step equals max_steps and best_model_checkpoint exists"
+  }
+}

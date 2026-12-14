@@ -1,0 +1,17 @@
+UniCSI
+Copyright 2026 UniCSI contributors
+
+UniCSI includes modified portions of the following Apache-2.0 projects
+in module/models/layers/chronos.py.
+
+Chronos-2 layers, from Amazon's chronos-forecasting project
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+https://github.com/amazon-science/chronos-forecasting/blob/main/src/chronos/chronos2/layers.py
+
+Rotary position embeddings, from Hugging Face Transformers
+Copyright 2022 EleutherAI and the HuggingFace Inc. team. All rights reserved.
+https://github.com/huggingface/transformers/blob/965cf677695dd363285831afca8cf479cf0c600c/src/transformers/models/llama/modeling_llama.py
+
+UniCSI contributors adapted these layers for the model registry, variable
+link counts, and attention within and across devices. See LICENSE for the
+Apache License, Version 2.0.
